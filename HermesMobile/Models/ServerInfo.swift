@@ -88,10 +88,34 @@ struct AuthProviderInfo: Decodable, Equatable {
     let displayName: String?
     let supportsPassword: Bool?
 
-    enum CodingKeys: String, CodingKey {
+    init(name: String, displayName: String? = nil, supportsPassword: Bool? = nil) {
+        self.name = name
+        self.displayName = displayName
+        self.supportsPassword = supportsPassword
+    }
+
+    private enum CodingKeys: String, CodingKey {
         case name
-        case displayName = "display_name"
-        case supportsPassword = "supports_password"
+        case displayName
+        case supportsPassword
+        // Fallbacks for decoders WITHOUT `.convertFromSnakeCase`.
+        case displayNameSnake = "display_name"
+        case supportsPasswordSnake = "supports_password"
+    }
+
+    /// The shared decoder uses `.convertFromSnakeCase`, which rewrites
+    /// `supports_password` → `supportsPassword` BEFORE key matching. Declaring a
+    /// `CodingKey` raw value of `supports_password` therefore never matched, the
+    /// optional decoded as nil, and a password-capable server was reported as
+    /// "This server does not support password sign-in". Read the camelCase key
+    /// first and keep the snake_case one only for plain decoders.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        name = try container.decode(String.self, forKey: .name)
+        displayName = try container.decodeIfPresent(String.self, forKey: .displayName)
+            ?? container.decodeIfPresent(String.self, forKey: .displayNameSnake)
+        supportsPassword = try container.decodeIfPresent(Bool.self, forKey: .supportsPassword)
+            ?? container.decodeIfPresent(Bool.self, forKey: .supportsPasswordSnake)
     }
 }
 
@@ -114,14 +138,19 @@ struct AuthProvidersResponse: Decodable {
 
     private enum CodingKeys: String, CodingKey {
         case providers
-        case isAlreadySignedIn = "is_already_signed_in"
+        case isAlreadySignedIn
+        // Fallback for decoders WITHOUT `.convertFromSnakeCase`.
+        case isAlreadySignedInSnake = "is_already_signed_in"
     }
 
-    /// The server only sends `providers`; `is_already_signed_in` is optional.
-    /// A synthesised decoder would demand it and fail on every real response.
+    /// The server sends `providers` and, for proxy-authenticated deploys, may send
+    /// `is_already_signed_in`. The camelCase key comes first because the shared
+    /// decoder rewrites snake_case before key matching.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         providers = try container.decode([AuthProviderInfo].self, forKey: .providers)
-        isAlreadySignedIn = try container.decodeIfPresent(Bool.self, forKey: .isAlreadySignedIn) ?? false
+        isAlreadySignedIn = try container.decodeIfPresent(Bool.self, forKey: .isAlreadySignedIn)
+            ?? container.decodeIfPresent(Bool.self, forKey: .isAlreadySignedInSnake)
+            ?? false
     }
 }

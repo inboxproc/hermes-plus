@@ -1,3 +1,14 @@
+## 4.4.5 — парольный провайдер больше не теряется при декодировании
+
+- **Исправлено «This server does not support password sign-in».** Провайдер
+  объявлял `CodingKeys` со snake_case (`supports_password`), а общий декодер
+  применяет `.convertFromSnakeCase`, который переименовывает ключ в
+  `supportsPassword` ДО сопоставления. Ключ не находился, `supportsPassword`
+  декодировался как `nil`, и сервер с парольным входом считался неподдерживающим.
+- Теперь читается camelCase-ключ (для общего декодера) с fallback на snake_case
+  (для обычного `JSONDecoder`). То же для `is_already_signed_in`.
+- Добавлены два теста на реальный payload `/api/auth/providers`.
+
 ## 4.4.4 — health-проверка принимает ответ Hermes `{ok: true}`
 
 - **Подключение больше не падает с «Сервер вернул HTTP 200».** Hermes отвечает на

@@ -7,6 +7,33 @@ import UniformTypeIdentifiers
 @testable import HermesMobile
 
 final class APIClientAuthAndErrorTests: APIClientTestCase {
+    /// Pins the real `/api/auth/providers` payload against the decoder the app
+    /// actually uses. A snake_case `CodingKey` combined with
+    /// `.convertFromSnakeCase` silently produced `supportsPassword == nil`, so a
+    /// password-capable server was reported as "does not support password sign-in".
+    func testAuthProvidersDecodesRealServerPayload() throws {
+        let json = #"{"providers":[{"name":"basic","display_name":"Username & Password","supports_password":true}]}"#
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        let response = try decoder.decode(AuthProvidersResponse.self, from: Data(json.utf8))
+
+        XCTAssertEqual(response.providers.count, 1)
+        XCTAssertEqual(response.providers.first?.name, "basic")
+        XCTAssertEqual(response.providers.first?.displayName, "Username & Password")
+        XCTAssertEqual(response.providers.first?.supportsPassword, true)
+        XCTAssertNotNil(response.passwordProvider, "a password provider must be detected")
+        XCTAssertFalse(response.isAlreadySignedIn)
+    }
+
+    /// A decoder without the snake_case strategy must still work.
+    func testAuthProvidersDecodesWithPlainDecoder() throws {
+        let json = #"{"providers":[{"name":"basic","supports_password":true}],"is_already_signed_in":true}"#
+        let response = try JSONDecoder().decode(AuthProvidersResponse.self, from: Data(json.utf8))
+
+        XCTAssertEqual(response.providers.first?.supportsPassword, true)
+        XCTAssertTrue(response.isAlreadySignedIn)
+    }
+
     func testHealthAcceptsModernOKShape() {
         // Hermes answers {"ok": true, "version": ...}; a status-only reader
         // rejected every healthy server with "Server returned HTTP 200".
