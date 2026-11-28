@@ -94,6 +94,7 @@ enum Endpoint {
     case setPersonality
     case profiles
     case switchProfile
+    case activeProfile
     case createProfile
     case providers
     /// `GET /api/provider/quota` — subscription limits or credits for one
@@ -333,7 +334,12 @@ enum Endpoint {
         case .profiles:
             return "/api/profiles"
         case .switchProfile:
-            return "/api/profile/switch"
+            // 4.4.0: the server moved this contract to /api/profiles/active;
+            // /api/profile/switch answers 405, which is why the active profile
+            // never changed in the app.
+            return "/api/profiles/active"
+        case .activeProfile:
+            return "/api/profiles/active"
         case .createProfile:
             return "/api/profile/create"
         case .providers:

@@ -72,6 +72,13 @@ extension APIClient {
         try await send(endpoint: .profiles, method: "GET")
     }
 
+    /// The server's sticky active profile. `/api/profiles` does not carry it, so
+    /// without this the app can only guess from `is_default` and never reflects a
+    /// switch made elsewhere (CLI, desktop).
+    func activeProfile() async throws -> ActiveProfileResponse {
+        try await send(endpoint: .activeProfile, method: "GET")
+    }
+
     func switchProfile(name: String) async throws -> ProfileSwitchResponse {
         try await send(
             endpoint: .switchProfile,

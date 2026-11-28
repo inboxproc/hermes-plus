@@ -367,8 +367,14 @@ final class SessionListViewModel {
         defer { isLoadingActiveProfile = false }
 
         do {
-            let response = try await client.profiles()
-            applyActiveProfile(response)
+            // `/api/profiles` does not carry the active profile; the server keeps it
+            // at /api/profiles/active. Fetch both so the picker reflects the truth
+            // instead of falling back to `is_default` (which never moves on switch).
+            async let profilesTask = client.profiles()
+            async let activeTask = client.activeProfile()
+            let response = try await profilesTask
+            let active = try? await activeTask
+            applyActiveProfile(response, serverActiveProfile: active?.active)
         } catch {
             guard !isCancellationError(error) else { return }
 
@@ -1407,6 +1413,7 @@ final class SessionListViewModel {
 
     private func applyActiveProfile(
         _ response: ProfilesResponse,
+        serverActiveProfile: String? = nil,
         fallbackProfile: ProfileSummary? = nil,
         fallbackDefaultModel: String? = nil
     ) {
@@ -1430,7 +1437,8 @@ final class SessionListViewModel {
             ProfileEntityProvider.refreshAppShortcuts(changed: changed)
         }
 
-        let profileName = response.effectiveDefaultProfileName
+        let profileName = Self.nonEmpty(serverActiveProfile)
+            ?? response.effectiveDefaultProfileName
         let profile = response.profile(matching: profileName) ?? fallbackProfile
 
         activeProfileName = profileName

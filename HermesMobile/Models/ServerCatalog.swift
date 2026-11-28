@@ -609,6 +609,13 @@ struct ProfileSwitchResponse: Decodable, Equatable {
     let error: String?
 }
 
+/// `GET /api/profiles/active` — the server's sticky active profile and the
+/// profile this dashboard is currently scoped to.
+struct ActiveProfileResponse: Decodable, Equatable {
+    let active: String?
+    let current: String?
+}
+
 struct ProfileSummary: Decodable, Equatable, Hashable, Identifiable, Sendable {
     var id: String { name ?? path ?? UUID().uuidString }
 
