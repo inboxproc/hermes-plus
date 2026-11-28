@@ -91,6 +91,7 @@ struct SettingsView: View {
     @State private var showsSessionAvatarPicker = false
     @AppStorage(SectionVisibilitySettings.tasksKey) private var showsTasksSection = true
     @AppStorage(SectionVisibilitySettings.kanbanKey) private var showsKanbanSection = true
+    @AppStorage(SectionVisibilitySettings.launcherKey) private var showsLauncherSection = false
     @AppStorage(SectionVisibilitySettings.skillsKey) private var showsSkillsSection = true
     @AppStorage(SectionVisibilitySettings.memoryKey) private var showsMemorySection = true
     @AppStorage(SectionVisibilitySettings.insightsKey) private var showsInsightsSection = true
@@ -377,6 +378,14 @@ struct SettingsView: View {
                         title: String(localized: "Kanban"),
                         systemImage: "rectangle.split.3x1",
                         isOn: $showsKanbanSection
+                    )
+
+                    SettingsDivider()
+
+                    SettingsToggleRow(
+                        title: String(localized: "Workspace Launcher"),
+                        systemImage: "square.grid.3x3",
+                        isOn: $showsLauncherSection
                     )
 
                     SettingsDivider()

@@ -82,6 +82,8 @@ struct SessionListView: View {
     private var showsSubagentSessions = SessionRowDisplaySettings.defaultShowsSubagentSessions
     @AppStorage(SectionVisibilitySettings.tasksKey) private var showsTasksSection = true
     @AppStorage(SectionVisibilitySettings.kanbanKey) private var showsKanbanSection = true
+    /// Opt-in launcher grid (4×3). Off by default: the chat list is the product.
+    @AppStorage(SectionVisibilitySettings.launcherKey) private var showsLauncherSection = false
     @AppStorage(SectionVisibilitySettings.skillsKey) private var showsSkillsSection = true
     @AppStorage(SectionVisibilitySettings.memoryKey) private var showsMemorySection = true
     @AppStorage(SectionVisibilitySettings.insightsKey) private var showsInsightsSection = true
@@ -826,7 +828,7 @@ struct SessionListView: View {
             header
                 .sessionsTopChromeListRow()
 
-            if let launcherStore, !isSearchingSessions {
+            if showsLauncherSection, let launcherStore, !isSearchingSessions {
                 WorkspaceLauncherView(
                     store: launcherStore,
                     onOpen: openLauncherItem,
@@ -836,15 +838,6 @@ struct SessionListView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
                 .padding(.bottom, 12)
-            }
-
-            if isBotModeEnabled {
-                Picker("Screen", selection: $showsBots) {
-                    Text("Sessions").tag(false)
-                    Text("Bots").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .sessionsScreenListRow()
             }
 
             if viewModel.isViewingCachedData {

@@ -325,6 +325,9 @@ enum ChatTranscriptDisplaySettings {
 enum SectionVisibilitySettings {
     static let tasksKey = "sectionVisibility.tasks"
     static let kanbanKey = "sectionVisibility.kanban"
+    /// The workspace launcher grid (4×3 tile board above the chat list).
+    /// Opt-in: off until the owner turns it on — the list is the product.
+    static let launcherKey = "sectionVisibility.launcher"
     static let skillsKey = "sectionVisibility.skills"
     static let memoryKey = "sectionVisibility.memory"
     static let insightsKey = "sectionVisibility.insights"
