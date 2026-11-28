@@ -110,7 +110,10 @@ final class AuthManager {
 
     private func testConnection(client: any AuthAPIClient) async throws -> AuthProvidersResponse {
         let health = try await client.health()
-        guard health.status == "ok" else {
+        // Hermes reports health as `{"ok": true}`; older shapes used
+        // `{"status": "ok"}`. Accept both, otherwise a perfectly healthy server
+        // is rejected with "Server returned HTTP 200".
+        guard health.isHealthy else {
             throw APIError.http(statusCode: 200, body: "Unexpected health status.")
         }
 

@@ -1,10 +1,35 @@
 import Foundation
 
 struct HealthResponse: Decodable {
+    /// Modern Hermes answers `{"ok": true, "version": ...}`.
+    let ok: Bool?
+    /// Older builds answered `{"status": "ok"}`. Both are accepted.
     let status: String?
     let sessions: Int?
     let activeStreams: Int?
     let uptimeSeconds: Double?
+
+    /// Healthy if either shape says so. An unknown shape is NOT healthy — the
+    /// caller must not treat a random JSON document as a Hermes server.
+    var isHealthy: Bool {
+        if ok == true { return true }
+        if let status, status.lowercased() == "ok" { return true }
+        return false
+    }
+
+    init(
+        ok: Bool? = nil,
+        status: String? = nil,
+        sessions: Int? = nil,
+        activeStreams: Int? = nil,
+        uptimeSeconds: Double? = nil
+    ) {
+        self.ok = ok
+        self.status = status
+        self.sessions = sessions
+        self.activeStreams = activeStreams
+        self.uptimeSeconds = uptimeSeconds
+    }
 }
 
 struct AuthStatusResponse: Decodable {

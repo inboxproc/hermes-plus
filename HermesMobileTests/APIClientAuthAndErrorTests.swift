@@ -7,6 +7,17 @@ import UniformTypeIdentifiers
 @testable import HermesMobile
 
 final class APIClientAuthAndErrorTests: APIClientTestCase {
+    func testHealthAcceptsModernOKShape() {
+        // Hermes answers {"ok": true, "version": ...}; a status-only reader
+        // rejected every healthy server with "Server returned HTTP 200".
+        XCTAssertTrue(HealthResponse(ok: true).isHealthy)
+        XCTAssertTrue(HealthResponse(status: "ok").isHealthy)
+        XCTAssertTrue(HealthResponse(status: "OK").isHealthy)
+        XCTAssertFalse(HealthResponse().isHealthy)
+        XCTAssertFalse(HealthResponse(ok: false).isHealthy)
+        XCTAssertFalse(HealthResponse(status: "degraded").isHealthy)
+    }
+
     private static let passwordProviders = AuthProvidersResponse(
         providers: [AuthProviderInfo(name: "basic", displayName: nil, supportsPassword: true)]
     )
