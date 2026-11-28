@@ -886,6 +886,11 @@ final class KanbanFeatureState {
     }
 
     func load() async {
+        HermexLogger.shared.log(
+            type: "event", screen: "Kanban",
+            message: "load started",
+            extras: ["selectedBoard": selectedBoardSlug ?? "nil"]
+        )
         let previouslySelectedBoard = normalizedOptional(selectedBoardSlug)
         let previouslySelectedBoardName = selectedBoard?.name
         invalidateBoardMutation()
@@ -980,6 +985,11 @@ final class KanbanFeatureState {
             state = .idle
         } catch {
             guard isCurrent(loadID) else { return }
+            HermexLogger.shared.log(
+                type: "error", screen: "Kanban",
+                message: "load failed",
+                extras: ["error": error.localizedDescription, "state": String(describing: Self.classify(error))]
+            )
             report = nil
             state = Self.classify(error)
             forwardAuthentication(error)

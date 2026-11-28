@@ -375,6 +375,15 @@ final class SessionListViewModel {
             let response = try await profilesTask
             let active = try? await activeTask
             applyActiveProfile(response, serverActiveProfile: active?.active)
+            HermexLogger.shared.log(
+                type: "event", screen: "ActiveProfile",
+                message: "loaded",
+                extras: [
+                    "server_active": active?.active ?? "nil",
+                    "resolved": activeProfileName ?? "nil",
+                    "count": String(response.profiles?.count ?? -1)
+                ]
+            )
         } catch {
             guard !isCancellationError(error) else { return }
 
@@ -383,6 +392,18 @@ final class SessionListViewModel {
     }
 
     func switchActiveProfile(_ profile: ProfileSummary) async -> Bool {
+        // Diagnosability: without this the UI can look "dead" while nothing is
+        // attempted at all (disabled row, cached view, switch in flight).
+        HermexLogger.shared.log(
+            type: "event", screen: "ActiveProfile",
+            message: "switch requested",
+            extras: [
+                "name": profile.name ?? "nil",
+                "cached": String(isViewingCachedData),
+                "switching": String(isSwitchingActiveProfile),
+                "current": activeProfileName ?? "nil"
+            ]
+        )
         guard !isViewingCachedData else {
             activeProfileErrorMessage = String(localized: "Reconnect to the server to change profiles.")
             return false
