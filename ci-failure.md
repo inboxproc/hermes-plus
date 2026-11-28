@@ -1,7 +1,7 @@
 # Compile failure
 
-Run: https://github.com/inboxproc/hermes-plus/actions/runs/46135304629
-Commit: 931f4e6c34ffa6bb38cc3e81acb251a410b55d5e
+Run: https://github.com/inboxproc/hermes-plus/actions/runs/46169724827
+Commit: a6b04ea0b7468db40017ce36aae5e666a5e4e8b3
 
 ```
 /Users/runner/work/hermes-plus/hermes-plus/HermesMobileTests/CustomHeaderInjectionTests.swift:374:39: error: missing argument for parameter 'authStatus' in call
