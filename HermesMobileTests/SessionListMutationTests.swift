@@ -423,7 +423,7 @@ final class SessionListMutationTests: XCTestCase {
             requestedPaths.append(request.url?.path ?? "nil")
 
             switch request.url?.path {
-            case "/api/profiles":
+            case "/api/profiles", "/api/profiles/active":
                 return apiTestJSONResponse("""
                 {
                   "active": "work",
@@ -466,7 +466,7 @@ final class SessionListMutationTests: XCTestCase {
     func testLoadActiveProfileStoresSingleProfileMode() async throws {
         let viewModel = try makeViewModel { request in
             switch request.url?.path {
-            case "/api/profiles":
+            case "/api/profiles", "/api/profiles/active":
                 return apiTestJSONResponse("""
                 {
                   "active": "default",
@@ -554,7 +554,9 @@ final class SessionListMutationTests: XCTestCase {
                   ]
                 }
                 """, for: request)
-            case "/api/profile/switch":
+            case "/api/profiles/active" where request.httpMethod == "GET":
+                return apiTestJSONResponse(#"{"active":"default","current":"default"}"#, for: request)
+            case "/api/profiles/active":
                 let body = try XCTUnwrap(apiTestJSONBody(from: request))
                 XCTAssertEqual(body["name"] as? String, "work")
                 return apiTestJSONResponse("""
@@ -578,7 +580,7 @@ final class SessionListMutationTests: XCTestCase {
         let didSwitch = await viewModel.switchActiveProfile(workProfile)
 
         XCTAssertTrue(didSwitch)
-        XCTAssertEqual(requestedPaths, ["/api/profiles", "/api/profile/switch"])
+        XCTAssertEqual(requestedPaths, ["/api/profiles", "/api/profiles/active"])
         XCTAssertEqual(viewModel.activeProfileName, "work")
         XCTAssertEqual(viewModel.activeProfileDisplayName, "work")
         XCTAssertEqual(viewModel.activeProfileModel, "claude-sonnet-4-5")
@@ -603,7 +605,9 @@ final class SessionListMutationTests: XCTestCase {
                   ]
                 }
                 """, for: request)
-            case "/api/profile/switch":
+            case "/api/profiles/active" where request.httpMethod == "GET":
+                return apiTestJSONResponse(#"{"active":"default","current":"default"}"#, for: request)
+            case "/api/profiles/active":
                 let response = HTTPURLResponse(
                     url: try XCTUnwrap(request.url),
                     statusCode: 500,
@@ -637,7 +641,7 @@ final class SessionListMutationTests: XCTestCase {
             switch request.url?.path {
             case "/api/sessions":
                 return apiTestJSONResponse(self.sessionListJSON(forLoadCount: 1), for: request)
-            case "/api/profiles":
+            case "/api/profiles", "/api/profiles/active":
                 let response = HTTPURLResponse(
                     url: try XCTUnwrap(request.url),
                     statusCode: 500,

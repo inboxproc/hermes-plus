@@ -6072,7 +6072,7 @@ final class ChatViewModelSendTests: XCTestCase {
                   ]
                 }
                 """, for: request)
-            case "/api/profile/switch":
+            case "/api/profiles/active":
                 let body = try XCTUnwrap(apiTestJSONBody(from: request))
                 XCTAssertEqual(body["name"] as? String, "work")
                 return apiTestJSONResponse("""
@@ -6142,7 +6142,7 @@ final class ChatViewModelSendTests: XCTestCase {
             Set(requestPaths),
             Set([
                 "/api/profiles",
-                "/api/profile/switch",
+                "/api/profiles/active",
                 "/api/models",
                 "/api/reasoning",
                 "/api/workspaces",
@@ -6150,7 +6150,7 @@ final class ChatViewModelSendTests: XCTestCase {
                 "/api/chat/start",
             ])
         )
-        let switchIndex = try XCTUnwrap(requestPaths.firstIndex(of: "/api/profile/switch"))
+        let switchIndex = try XCTUnwrap(requestPaths.firstIndex(of: "/api/profiles/active"))
         let modelsIndex = try XCTUnwrap(requestPaths.firstIndex(of: "/api/models"))
         XCTAssertLessThan(switchIndex, modelsIndex, "the profile switch must settle before the catalog is fetched")
     }
@@ -6418,7 +6418,7 @@ final class ChatViewModelSendTests: XCTestCase {
                 return apiTestJSONResponse(#"{"workspaces":[{"path":"/tmp/workspace"},{"path":"/tmp/saved"}]}"#, for: request)
             case "/api/commands":
                 return apiTestJSONResponse(#"{"commands":[]}"#, for: request)
-            case "/api/profile/switch":
+            case "/api/profiles/active":
                 let response = HTTPURLResponse(
                     url: try XCTUnwrap(request.url),
                     statusCode: 500,
@@ -6451,7 +6451,7 @@ final class ChatViewModelSendTests: XCTestCase {
         XCTAssertEqual(viewModel.selectedProfileName, "work")
         XCTAssertEqual(viewModel.selectedModelID, "gpt-5.4")
         XCTAssertEqual(viewModel.selectedWorkspacePath, "/tmp/workspace")
-        XCTAssertEqual(requestPaths.last, "/api/profile/switch")
+        XCTAssertEqual(requestPaths.last, "/api/profiles/active")
         XCTAssertFalse(requestPaths.contains("/api/session/update"))
     }
 
