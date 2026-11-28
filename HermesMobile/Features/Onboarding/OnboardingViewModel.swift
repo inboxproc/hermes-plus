@@ -46,8 +46,13 @@ final class OnboardingViewModel {
     }
 
     var isPasswordRequired: Bool {
-        // The server advertises a password provider → ask for username + password.
-        authProviders?.passwordProvider != nil
+        // Ask for credentials by DEFAULT. Hiding these fields until a successful
+        // discovery is a dead end: when the probe cannot reach the server (proxy,
+        // wrong path, transient error) the user has nowhere to type the password
+        // that would let them connect at all. Only an explicit answer from the
+        // server can suppress the fields — a provider list without password auth.
+        guard let providers = authProviders else { return true }
+        return providers.passwordProvider != nil
     }
 
     // MARK: - Connection identity (issue #285)
